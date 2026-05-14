@@ -1,0 +1,745 @@
+{% extends 'clinic/base.html' %}
+{% load static %}
+
+{% block title %}HealthCare Clinic - Your Health, Our Priority{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===== HERO ===== */
+.hero {
+    min-height: 90vh;
+    background: linear-gradient(135deg, #0d47a1 0%, #1a73e8 40%, #00bcd4 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.hero-content { position: relative; z-index: 2; }
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.3);
+    margin-bottom: 24px;
+}
+
+.hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    color: white;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 20px;
+}
+
+.hero-title span { color: #ffd54f; }
+
+.hero-subtitle {
+    color: rgba(255,255,255,0.85);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 36px;
+}
+
+.hero-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.hero-stat {
+    text-align: center;
+    color: white;
+}
+
+.hero-stat .number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ffd54f;
+    display: block;
+}
+
+.hero-stat .label {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.hero-image-wrap {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-image-wrap img {
+    border-radius: 30px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+    max-height: 500px;
+    object-fit: cover;
+}
+
+.hero-float-card {
+    position: absolute;
+    background: white;
+    border-radius: 16px;
+    padding: 16px 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+}
+
+.hero-float-card.top-right {
+    top: 20px;
+    right: -20px;
+}
+
+.hero-float-card.bottom-left {
+    bottom: 30px;
+    left: -20px;
+}
+
+.float-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.hero-shapes .shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.08;
+    background: white;
+}
+
+/* ===== FEATURES STRIP ===== */
+.features-strip {
+    background: white;
+    padding: 40px 0;
+    box-shadow: 0 5px 30px rgba(0,0,0,0.05);
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+}
+
+.feature-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: rgba(26,115,232,0.1);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+/* ===== SPECIALIZATIONS ===== */
+.spec-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 36px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    box-shadow: var(--shadow-card);
+}
+
+.spec-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(26,115,232,0.15);
+}
+
+.spec-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: var(--gradient);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 20px;
+    transition: all 0.3s ease;
+}
+
+.spec-card:hover .spec-icon {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+/* ===== DOCTORS ===== */
+.doctor-card {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: all 0.3s ease;
+}
+
+.doctor-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(26,115,232,0.15);
+}
+
+.doctor-img-wrap {
+    position: relative;
+    overflow: hidden;
+    height: 260px;
+    background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+}
+
+.doctor-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.doctor-card:hover .doctor-img-wrap img { transform: scale(1.05); }
+
+.doctor-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    color: var(--primary);
+    opacity: 0.4;
+}
+
+.doctor-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(26,115,232,0.9));
+    padding: 30px 20px 16px;
+    transform: translateY(100%);
+    transition: all 0.3s ease;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.doctor-card:hover .doctor-overlay { transform: translateY(0); }
+
+.doctor-spec-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(26,115,232,0.1);
+    color: var(--primary);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.stars { color: #ffc107; font-size: 0.85rem; }
+
+/* ===== STATS ===== */
+.stats-section {
+    background: var(--gradient);
+    padding: 80px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.stat-box {
+    text-align: center;
+    color: white;
+    position: relative;
+    z-index: 1;
+}
+
+.stat-number {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.stat-plus { color: #ffd54f; }
+
+/* ===== TESTIMONIALS ===== */
+.testimonial-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.testimonial-card:hover {
+    box-shadow: 0 20px 50px rgba(26,115,232,0.12);
+    transform: translateY(-5px);
+}
+
+.quote-icon {
+    font-size: 3rem;
+    color: var(--primary);
+    opacity: 0.15;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+
+.testimonial-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: white;
+    font-weight: 700;
+}
+
+/* ===== CTA ===== */
+.cta-section {
+    background: linear-gradient(135deg, #1a73e8 0%, #00bcd4 100%);
+    padding: 80px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.booking-quick-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+    <div class="hero-shapes">
+        <div class="shape" style="width:300px;height:300px;top:-80px;right:20%;"></div>
+        <div class="shape" style="width:200px;height:200px;bottom:-50px;right:10%;"></div>
+        <div class="shape" style="width:150px;height:150px;top:30%;left:5%;"></div>
+    </div>
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 hero-content" data-aos="fade-right">
+                <div class="hero-badge">
+                    <i class="fas fa-award"></i> #1 Trusted Healthcare Provider
+                </div>
+                <h1 class="hero-title">
+                    Your Health Deserves <span>The Best</span> Care
+                </h1>
+                <p class="hero-subtitle">
+                    Book appointments with top specialists, get timely reminders, and experience world-class healthcare from the comfort of your home.
+                </p>
+                <div class="d-flex gap-3 flex-wrap mb-5">
+                    <a href="{% url 'book_appointment' %}" class="btn-primary-custom">
+                        <i class="fas fa-calendar-plus"></i> Book Appointment
+                    </a>
+                    <a href="{% url 'doctors' %}" class="btn-outline-custom">
+                        <i class="fas fa-user-md"></i> Meet Our Doctors
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <span class="number">{{ stats.doctors }}+</span>
+                        <span class="label">Specialists</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="number">{{ stats.appointments }}+</span>
+                        <span class="label">Patients Served</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span class="number">{{ stats.years }}+</span>
+                        <span class="label">Years Experience</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="hero-image-wrap">
+                    {% if hero_images %}
+                        <img src="{{ hero_images.0.image.url }}" alt="Healthcare" class="w-100">
+                    {% else %}
+                        <div style="background: rgba(255,255,255,0.1); border-radius:30px; height:480px; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(10px); border:2px solid rgba(255,255,255,0.2);">
+                            <div class="text-center text-white">
+                                <i class="fas fa-hospital" style="font-size:6rem;opacity:0.6;"></i>
+                                <p class="mt-3 opacity-75">Upload hero image from admin panel</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Float Cards -->
+                    <div class="hero-float-card top-right d-none d-lg-flex">
+                        <div class="float-icon" style="background:rgba(26,115,232,0.1);color:var(--primary);">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold" style="font-size:0.9rem;">100% Trusted</div>
+                            <div style="font-size:0.75rem;color:#666;">NABH Accredited</div>
+                        </div>
+                    </div>
+                    <div class="hero-float-card bottom-left d-none d-lg-flex">
+                        <div class="float-icon" style="background:rgba(0,188,212,0.1);color:var(--secondary);">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold" style="font-size:0.9rem;">4.9 ★ Rating</div>
+                            <div style="font-size:0.75rem;color:#666;">2000+ Reviews</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURES STRIP ===== -->
+<section class="features-strip">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            {% for item in features %}{% endfor %}
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                    <div>
+                        <div class="fw-700">24/7 Support</div>
+                        <div class="text-muted" style="font-size:0.82rem;">Always available for you</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-user-md"></i></div>
+                    <div>
+                        <div class="fw-700">Expert Doctors</div>
+                        <div class="text-muted" style="font-size:0.82rem;">Board certified specialists</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-bell"></i></div>
+                    <div>
+                        <div class="fw-700">Email Reminders</div>
+                        <div class="text-muted" style="font-size:0.82rem;">Never miss an appointment</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                    <div>
+                        <div class="fw-700">Secure & Private</div>
+                        <div class="text-muted" style="font-size:0.82rem;">Your data is protected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SPECIALIZATIONS ===== -->
+<section class="py-5 my-4">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <div class="section-badge"><i class="fas fa-stethoscope"></i> Our Specialties</div>
+            <h2 class="section-title">World-Class Medical <br>Specializations</h2>
+            <div class="section-divider"></div>
+            <p class="section-subtitle">From cardiology to neurology, our team of expert physicians covers all major medical specializations.</p>
+        </div>
+        <div class="row g-4">
+            {% for spec in specializations %}
+            <div class="col-lg-2 col-md-4 col-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+                <a href="{% url 'doctors' %}?specialization={{ spec.id }}" class="text-decoration-none">
+                    <div class="spec-card">
+                        <div class="spec-icon"><i class="{{ spec.icon }}"></i></div>
+                        <h6 class="fw-700 mb-1" style="font-size:0.9rem;">{{ spec.name }}</h6>
+                        {% if spec.description %}
+                        <p class="text-muted mb-0" style="font-size:0.75rem;">{{ spec.description|truncatewords:6 }}</p>
+                        {% endif %}
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            {% for item in "123456" %}
+            <div class="col-lg-2 col-md-4 col-6" data-aos="fade-up">
+                <div class="spec-card">
+                    <div class="spec-icon"><i class="fas fa-stethoscope"></i></div>
+                    <h6 class="fw-700 mb-0" style="font-size:0.9rem;">Add from Admin</h6>
+                </div>
+            </div>
+            {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== DOCTORS ===== -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <div class="section-badge"><i class="fas fa-user-md"></i> Meet Our Team</div>
+            <h2 class="section-title">Our Expert <span class="gradient-text">Doctors</span></h2>
+            <div class="section-divider"></div>
+            <p class="section-subtitle">Our experienced and compassionate team is here to provide exceptional care.</p>
+        </div>
+        <div class="row g-4">
+            {% for doctor in doctors %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+                <div class="doctor-card">
+                    <div class="doctor-img-wrap">
+                        {% if doctor.photo %}
+                            <img src="{{ doctor.photo.url }}" alt="{{ doctor.name }}">
+                        {% else %}
+                            <div class="doctor-placeholder"><i class="fas fa-user-md"></i></div>
+                        {% endif %}
+                        <div class="doctor-overlay">
+                            <a href="{% url 'book_appointment_doctor' doctor.id %}" class="btn btn-sm btn-light fw-bold">
+                                <i class="fas fa-calendar-plus me-1"></i> Book
+                            </a>
+                            <a href="{% url 'doctor_detail' doctor.id %}" class="btn btn-sm btn-outline-light fw-bold">
+                                <i class="fas fa-eye me-1"></i> Profile
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="fw-800 mb-1">Dr. {{ doctor.name }}</h5>
+                                {% if doctor.specialization %}
+                                <div class="doctor-spec-badge">
+                                    <i class="{{ doctor.specialization.icon }}"></i>
+                                    {{ doctor.specialization.name }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="text-end">
+                                <div class="stars">{% for i in "12345" %}★{% endfor %}</div>
+                                <small class="text-muted">{{ doctor.rating }}</small>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-3">
+                            <i class="fas fa-graduation-cap me-1 text-primary"></i> {{ doctor.qualification|truncatewords:5 }}
+                            &nbsp;&nbsp;
+                            <i class="fas fa-briefcase me-1 text-primary"></i> {{ doctor.experience_years }} yrs
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-700" style="color:var(--primary);font-size:1.1rem;">
+                                ₹{{ doctor.consultation_fee }}
+                            </span>
+                            <a href="{% url 'book_appointment_doctor' doctor.id %}" 
+                               class="btn btn-sm px-3 py-2 fw-700 text-white"
+                               style="background:var(--gradient);border-radius:50px;border:none;">
+                                Book Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-user-md fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Add doctors from the Admin Panel</p>
+                <a href="/admin/clinic/doctor/add/" class="btn btn-primary">Add Doctor</a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'doctors' %}" class="btn-primary-custom">
+                <i class="fas fa-users"></i> View All Doctors
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-lg-3" data-aos="zoom-in">
+                <div class="stat-box">
+                    <div class="stat-number"><span data-target="{{ stats.doctors }}">0</span><span class="stat-plus">+</span></div>
+                    <div class="stat-label fw-600 opacity-80">Expert Doctors</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="100">
+                <div class="stat-box">
+                    <div class="stat-number"><span data-target="{{ stats.appointments }}">0</span><span class="stat-plus">+</span></div>
+                    <div class="stat-label fw-600 opacity-80">Patients Treated</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="200">
+                <div class="stat-box">
+                    <div class="stat-number"><span data-target="{{ stats.specializations }}">0</span><span class="stat-plus">+</span></div>
+                    <div class="stat-label fw-600 opacity-80">Specializations</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="300">
+                <div class="stat-box">
+                    <div class="stat-number"><span data-target="{{ stats.years }}">0</span><span class="stat-plus">+</span></div>
+                    <div class="stat-label fw-600 opacity-80">Years of Excellence</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FACILITY ===== -->
+{% if facility_images %}
+<section class="py-5 my-4">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <div class="section-badge"><i class="fas fa-hospital"></i> Our Facility</div>
+            <h2 class="section-title">State-of-the-Art <span class="gradient-text">Facilities</span></h2>
+            <div class="section-divider"></div>
+        </div>
+        <div class="row g-3">
+            {% for img in facility_images %}
+            <div class="col-md-3 col-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+                <div style="border-radius:16px;overflow:hidden;height:200px;">
+                    <img src="{{ img.image.url }}" alt="{{ img.title }}" 
+                         style="width:100%;height:100%;object-fit:cover;transition:transform 0.4s ease;"
+                         onmouseover="this.style.transform='scale(1.05)'"
+                         onmouseout="this.style.transform='scale(1)'">
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ===== BOOKING CTA ===== -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="section-badge"><i class="fas fa-calendar-check"></i> Easy Booking</div>
+                <h2 class="section-title mt-2">Book Your Appointment in <span class="gradient-text">3 Simple Steps</span></h2>
+                <div class="mt-4">
+                    {% for step in "123" %}
+                    <div class="d-flex gap-3 mb-4">
+                        <div style="width:48px;height:48px;border-radius:50%;background:var(--gradient);display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:1.1rem;flex-shrink:0;">{{ forloop.counter }}</div>
+                        <div>
+                            {% if forloop.counter == 1 %}
+                            <h6 class="fw-700 mb-1">Choose Your Doctor</h6>
+                            <p class="text-muted mb-0 small">Browse our specialists and find the right doctor for your needs.</p>
+                            {% elif forloop.counter == 2 %}
+                            <h6 class="fw-700 mb-1">Select Date & Time</h6>
+                            <p class="text-muted mb-0 small">Pick a convenient time slot from available schedules.</p>
+                            {% else %}
+                            <h6 class="fw-700 mb-1">Get Confirmed & Reminder</h6>
+                            <p class="text-muted mb-0 small">Receive email confirmation and timely reminders.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="booking-quick-card">
+                    <h4 class="fw-800 mb-1">Quick Appointment</h4>
+                    <p class="text-muted mb-4">Fill in your details to get started</p>
+                    <form action="{% url 'book_appointment' %}" method="get">
+                        <div class="mb-3">
+                            <select class="form-control form-select" name="doctor">
+                                <option value="">Select a Doctor</option>
+                                {% for doctor in doctors %}
+                                <option value="{{ doctor.id }}">Dr. {{ doctor.name }} - {{ doctor.specialization.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary-custom w-100 justify-content-center">
+                            <i class="fas fa-arrow-right"></i> Book Now
+                        </button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <small class="text-muted"><i class="fas fa-shield-alt me-1"></i> Secure & Confidential</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+{% if testimonials %}
+<section class="py-5" style="background:var(--bg-light);">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <div class="section-badge"><i class="fas fa-comments"></i> Patient Stories</div>
+            <h2 class="section-title">What Our <span class="gradient-text">Patients Say</span></h2>
+            <div class="section-divider"></div>
+        </div>
+        <div class="row g-4">
+            {% for testimonial in testimonials %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+                <div class="testimonial-card h-100">
+                    <div class="quote-icon">"</div>
+                    <div class="stars mb-2">{% for i in "12345" %}{% if forloop.counter <= testimonial.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+                    <p class="text-muted mb-4">{{ testimonial.message }}</p>
+                    <div class="d-flex align-items-center gap-3">
+                        {% if testimonial.photo %}
+                            <img src="{{ testimonial.photo.url }}" alt="{{ testimonial.patient_name }}" 
+                                 style="width:52px;height:52px;border-radius:50%;object-fit:cover;">
+                        {% else %}
+                            <div class="testimonial-avatar">{{ testimonial.patient_name|first }}</div>
+                        {% endif %}
+                        <div>
+                            <div class="fw-700">{{ testimonial.patient_name }}</div>
+                            {% if testimonial.doctor %}
+                            <small class="text-muted">Patient of Dr. {{ testimonial.doctor.name }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

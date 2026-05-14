@@ -1,0 +1,368 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Book Appointment - HealthCare Clinic{% endblock %}
+
+{% block extra_css %}
+<style>
+.booking-hero {
+    background: var(--gradient);
+    padding: 60px 0 80px;
+    position: relative;
+    overflow: hidden;
+}
+.booking-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+.booking-card {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 30px 80px rgba(26,115,232,0.15);
+    overflow: hidden;
+    margin-top: -40px;
+    position: relative;
+    z-index: 10;
+}
+.booking-sidebar {
+    background: linear-gradient(135deg, #0d47a1, #1a73e8);
+    color: white;
+    padding: 40px 32px;
+}
+.booking-form-wrap { padding: 40px; }
+.slot-btn {
+    border: 2px solid #e3e8ef;
+    background: white;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-dark);
+}
+.slot-btn:hover, .slot-btn.selected {
+    background: var(--gradient);
+    border-color: transparent;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(26,115,232,0.3);
+}
+.slot-btn.booked {
+    background: #f5f5f5;
+    color: #ccc;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    border-color: #eee;
+}
+.step-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 32px;
+}
+.step { 
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+.step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: white;
+    position: relative;
+    z-index: 1;
+}
+.step-circle.active {
+    background: white;
+    color: var(--primary);
+    border-color: white;
+}
+.step-line {
+    width: 60px;
+    height: 2px;
+    background: rgba(255,255,255,0.3);
+}
+.doctor-preview {
+    background: rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="booking-hero">
+    <div class="container text-center position-relative">
+        <h1 class="text-white fw-800 mb-2" style="font-family:'Playfair Display',serif;font-size:2.5rem;">Book Your Appointment</h1>
+        <p class="text-white opacity-75">Fill in the form below to schedule your visit</p>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <div class="booking-card">
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <div class="col-lg-4 booking-sidebar">
+                <div class="step-indicator">
+                    <div class="step">
+                        <div class="step-circle active">1</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle active">2</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step">
+                        <div class="step-circle">3</div>
+                    </div>
+                </div>
+
+                <h4 class="fw-800 mb-4">Appointment Info</h4>
+
+                <div class="doctor-preview" id="doctorPreview" style="display:none;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div>
+                            <div class="fw-700" id="previewDoctorName">Select Doctor</div>
+                            <div style="font-size:0.8rem;opacity:0.7;" id="previewDoctorSpec">Specialization</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem;opacity:0.7;">Selected Date</div>
+                            <div class="fw-700" id="previewDate">Not selected</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem;opacity:0.7;">Selected Time</div>
+                            <div class="fw-700" id="previewTime">Not selected</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-top border-white border-opacity-25 pt-4">
+                    <h6 class="fw-700 mb-3">Why Choose Us?</h6>
+                    {% for item in "1234" %}
+                    <div class="d-flex align-items-center gap-2 mb-2" style="font-size:0.85rem;opacity:0.9;">
+                        {% if forloop.counter == 1 %}
+                        <i class="fas fa-check-circle text-warning"></i> Email & SMS Reminders
+                        {% elif forloop.counter == 2 %}
+                        <i class="fas fa-check-circle text-warning"></i> Expert Verified Doctors
+                        {% elif forloop.counter == 3 %}
+                        <i class="fas fa-check-circle text-warning"></i> Easy Rescheduling
+                        {% else %}
+                        <i class="fas fa-check-circle text-warning"></i> Zero Waiting Policy
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="col-lg-8 booking-form-wrap">
+                <form method="post" id="bookingForm">
+                    {% csrf_token %}
+                    
+                    <!-- Patient Info -->
+                    <h5 class="fw-800 mb-4">
+                        <span style="background:var(--gradient);color:white;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.8rem;margin-right:10px;">1</span>
+                        Patient Information
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-600 small">Full Name *</label>
+                            {{ form.patient_name }}
+                            {% if form.patient_name.errors %}<div class="text-danger small">{{ form.patient_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600 small">Email Address *</label>
+                            {{ form.patient_email }}
+                            {% if form.patient_email.errors %}<div class="text-danger small">{{ form.patient_email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-600 small">Phone *</label>
+                            {{ form.patient_phone }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-600 small">Age *</label>
+                            {{ form.patient_age }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-600 small">Gender *</label>
+                            {{ form.patient_gender }}
+                        </div>
+                    </div>
+
+                    <hr class="mb-4">
+
+                    <!-- Doctor & Schedule -->
+                    <h5 class="fw-800 mb-4">
+                        <span style="background:var(--gradient);color:white;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.8rem;margin-right:10px;">2</span>
+                        Doctor & Schedule
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-12">
+                            <label class="form-label fw-600 small">Select Doctor *</label>
+                            {{ form.doctor }}
+                            {% if form.doctor.errors %}<div class="text-danger small">{{ form.doctor.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600 small">Appointment Date *</label>
+                            {{ form.appointment_date }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600 small">Available Time Slots *</label>
+                            <div id="slotsContainer">
+                                <div class="text-muted small p-2 border rounded">Select doctor and date to see slots</div>
+                            </div>
+                            <select name="appointment_time" id="id_appointment_time" style="display:none;">
+                                <option value="">-- Select time --</option>
+                            </select>
+                            {% if form.appointment_time.errors %}<div class="text-danger small">{{ form.appointment_time.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="mb-4">
+
+                    <!-- Reason -->
+                    <h5 class="fw-800 mb-4">
+                        <span style="background:var(--gradient);color:white;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.8rem;margin-right:10px;">3</span>
+                        Reason for Visit
+                    </h5>
+                    <div class="mb-4">
+                        {{ form.reason }}
+                        {% if form.reason.errors %}<div class="text-danger small">{{ form.reason.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>
+                    {% endif %}
+
+                    <div class="d-flex gap-3 align-items-center">
+                        <button type="submit" class="btn-primary-custom" style="flex:1;justify-content:center;">
+                            <i class="fas fa-calendar-check"></i> Confirm Appointment
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary px-4 py-3 fw-600 rounded-pill">
+                            Cancel
+                        </a>
+                    </div>
+                    <p class="text-muted small mt-3 text-center">
+                        <i class="fas fa-envelope me-1"></i> A confirmation email will be sent to your email address.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const doctorSelect = document.getElementById('id_doctor');
+const dateInput = document.getElementById('id_appointment_date');
+const slotsContainer = document.getElementById('slotsContainer');
+const timeSelect = document.getElementById('id_appointment_time');
+
+const doctorData = {
+    {% for doctor in doctors %}
+    '{{ doctor.id }}': {
+        name: 'Dr. {{ doctor.name }}',
+        spec: '{% if doctor.specialization %}{{ doctor.specialization.name }}{% endif %}'
+    },
+    {% endfor %}
+};
+
+function updateSidebar() {
+    const doctorId = doctorSelect.value;
+    const date = dateInput.value;
+    const preview = document.getElementById('doctorPreview');
+    
+    if (doctorId && doctorData[doctorId]) {
+        document.getElementById('previewDoctorName').textContent = doctorData[doctorId].name;
+        document.getElementById('previewDoctorSpec').textContent = doctorData[doctorId].spec;
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
+    }
+    
+    if (date) {
+        const d = new Date(date);
+        document.getElementById('previewDate').textContent = d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+    }
+}
+
+function loadSlots() {
+    const doctorId = doctorSelect.value;
+    const date = dateInput.value;
+    
+    updateSidebar();
+    
+    if (!doctorId || !date) {
+        slotsContainer.innerHTML = '<div class="text-muted small p-2 border rounded">Select doctor and date first</div>';
+        return;
+    }
+    
+    slotsContainer.innerHTML = '<div class="text-center p-3"><div class="spinner-border spinner-border-sm text-primary"></div> Loading slots...</div>';
+    
+    fetch(`/ajax/slots/?doctor_id=${doctorId}&date=${date}`)
+        .then(r => r.json())
+        .then(data => {
+            timeSelect.innerHTML = '<option value="">Select time</option>';
+            if (data.slots && data.slots.length > 0) {
+                let html = '<div class="d-flex flex-wrap gap-2">';
+                data.slots.forEach(slot => {
+                    html += `<button type="button" class="slot-btn" data-value="${slot.value}" onclick="selectSlot(this, '${slot.value}', '${slot.label}')">${slot.label}</button>`;
+                    const opt = new Option(slot.label, slot.value);
+                    timeSelect.add(opt);
+                });
+                html += '</div>';
+                slotsContainer.innerHTML = html;
+            } else {
+                slotsContainer.innerHTML = `<div class="alert alert-warning py-2 small">${data.message || 'No slots available for this day'}</div>`;
+            }
+        })
+        .catch(() => {
+            slotsContainer.innerHTML = '<div class="text-danger small p-2">Error loading slots. Please try again.</div>';
+        });
+}
+
+function selectSlot(btn, value, label) {
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    timeSelect.value = value;
+    document.getElementById('previewTime').textContent = label;
+}
+
+doctorSelect.addEventListener('change', loadSlots);
+dateInput.addEventListener('change', loadSlots);
+
+// Initialize if values already set (form validation error case)
+if (doctorSelect.value && dateInput.value) {
+    loadSlots();
+}
+</script>
+{% endblock %}

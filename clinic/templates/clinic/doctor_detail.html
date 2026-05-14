@@ -1,0 +1,170 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Dr. {{ doctor.name }} - HealthCare Clinic{% endblock %}
+
+{% block extra_css %}
+<style>
+.doctor-profile-hero {
+    background: var(--gradient);
+    padding: 60px 0 100px;
+}
+.profile-card {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(26,115,232,0.12);
+    margin-top: -60px;
+    overflow: hidden;
+    position: relative;
+}
+.profile-img {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 6px solid white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+.profile-img-placeholder {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: var(--primary);
+    border: 6px solid white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+.schedule-table th { background: rgba(26,115,232,0.08); color: var(--primary); }
+.day-badge { background:rgba(26,115,232,0.1);color:var(--primary);padding:4px 12px;border-radius:20px;font-weight:700; }
+.stat-pill {
+    background: rgba(26,115,232,0.06);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="doctor-profile-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb" style="--bs-breadcrumb-divider-color:rgba(255,255,255,0.5);">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-white opacity-75 text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'doctors' %}" class="text-white opacity-75 text-decoration-none">Doctors</a></li>
+                <li class="breadcrumb-item active text-white">Dr. {{ doctor.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="profile-card" data-aos="fade-up">
+        <div class="p-4 p-md-5">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-3 text-center">
+                    {% if doctor.photo %}
+                        <img src="{{ doctor.photo.url }}" alt="{{ doctor.name }}" class="profile-img">
+                    {% else %}
+                        <div class="profile-img-placeholder mx-auto"><i class="fas fa-user-md"></i></div>
+                    {% endif %}
+                    <div class="mt-3">
+                        <div class="text-warning fw-700 mb-1">
+                            {% for i in "12345" %}★{% endfor %}
+                            {{ doctor.rating }}
+                        </div>
+                        <small class="text-muted">Patient Rating</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h2 class="fw-800 mb-1">Dr. {{ doctor.name }}</h2>
+                    {% if doctor.specialization %}
+                    <div class="mb-2">
+                        <span class="badge px-3 py-2" style="background:rgba(26,115,232,0.1);color:var(--primary);font-size:0.9rem;border-radius:20px;">
+                            <i class="{{ doctor.specialization.icon }} me-1"></i> {{ doctor.specialization.name }}
+                        </span>
+                    </div>
+                    {% endif %}
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-graduation-cap text-primary me-2"></i>{{ doctor.qualification }}
+                    </p>
+                    {% if doctor.bio %}
+                    <p class="text-muted">{{ doctor.bio }}</p>
+                    {% endif %}
+                    <div class="d-flex gap-3 flex-wrap mt-2">
+                        {% if doctor.phone %}
+                        <a href="tel:{{ doctor.phone }}" class="text-muted text-decoration-none small">
+                            <i class="fas fa-phone text-primary me-1"></i> {{ doctor.phone }}
+                        </a>
+                        {% endif %}
+                        {% if doctor.email %}
+                        <a href="mailto:{{ doctor.email }}" class="text-muted text-decoration-none small">
+                            <i class="fas fa-envelope text-primary me-1"></i> {{ doctor.email }}
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stat-pill">
+                                <div class="fw-800 text-primary fs-4">{{ doctor.experience_years }}+</div>
+                                <div class="small text-muted">Years Exp.</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-pill">
+                                <div class="fw-800 text-primary fs-5">₹{{ doctor.consultation_fee }}</div>
+                                <div class="small text-muted">Consult Fee</div>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'book_appointment_doctor' doctor.id %}" class="btn-primary-custom w-100 justify-content-center mt-3">
+                        <i class="fas fa-calendar-plus"></i> Book Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule -->
+        {% if schedules %}
+        <div class="border-top p-4 p-md-5 pt-0">
+            <h4 class="fw-800 mb-4"><i class="fas fa-calendar-week text-primary me-2"></i>Weekly Schedule</h4>
+            <div class="table-responsive">
+                <table class="table table-hover rounded overflow-hidden">
+                    <thead>
+                        <tr>
+                            <th class="rounded-start">Day</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Slot Duration</th>
+                            <th class="rounded-end">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules %}
+                        <tr>
+                            <td><span class="day-badge">{{ schedule.get_day_of_week_display }}</span></td>
+                            <td>{{ schedule.start_time|time:"g:i A" }}</td>
+                            <td>{{ schedule.end_time|time:"g:i A" }}</td>
+                            <td>{{ schedule.slot_duration }} min</td>
+                            <td>
+                                {% if schedule.is_active %}
+                                <span class="badge bg-success">Available</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Unavailable</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

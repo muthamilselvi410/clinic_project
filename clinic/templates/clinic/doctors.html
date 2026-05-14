@@ -1,0 +1,146 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Our Doctors - HealthCare Clinic{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-hero {
+    background: var(--gradient);
+    padding: 70px 0 120px;
+    position: relative;
+    overflow: hidden;
+}
+.filter-bar {
+    background: white;
+    border-radius: 20px;
+    padding: 24px 32px;
+    box-shadow: 0 10px 40px rgba(26,115,232,0.12);
+    margin-top: -60px;
+    position: relative;
+    z-index: 10;
+    margin-bottom: 40px;
+}
+.filter-btn {
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 2px solid #e3e8ef;
+    background: white;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    color: var(--text-dark);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.filter-btn:hover, .filter-btn.active {
+    background: var(--gradient);
+    border-color: transparent;
+    color: white;
+}
+.doctor-card { border-radius: 20px; overflow: hidden; background: white; box-shadow: var(--shadow-card); transition: all 0.3s; }
+.doctor-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(26,115,232,0.15); }
+.doctor-img { width:100%;height:240px;object-fit:cover; }
+.doctor-no-img { width:100%;height:240px;background:linear-gradient(135deg,#e3f2fd,#f3e5f5);display:flex;align-items:center;justify-content:center;font-size:5rem;color:var(--primary);opacity:0.4; }
+.schedule-chip { background:rgba(26,115,232,0.08);color:var(--primary);padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:600;margin:2px; display:inline-block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="container text-center position-relative">
+        <div class="section-badge d-inline-flex mb-3" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.4);">
+            <i class="fas fa-user-md"></i> Our Medical Team
+        </div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:3rem;color:white;font-weight:700;">Meet Our Expert Doctors</h1>
+        <p style="color:rgba(255,255,255,0.8);font-size:1.1rem;">{{ doctors.count }} specialist{{ doctors.count|pluralize }} available for appointments</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Filter Bar -->
+    <div class="filter-bar" data-aos="fade-up">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="fw-700 me-2">Filter by:</span>
+            <a href="{% url 'doctors' %}" class="filter-btn {% if not selected_spec %}active{% endif %}">
+                <i class="fas fa-th"></i> All Doctors
+            </a>
+            {% for spec in specializations %}
+            <a href="{% url 'doctors' %}?specialization={{ spec.id }}" 
+               class="filter-btn {% if selected_spec == spec.id|stringformat:'s' %}active{% endif %}">
+                <i class="{{ spec.icon }}"></i> {{ spec.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Doctors Grid -->
+    <div class="row g-4 pb-5">
+        {% for doctor in doctors %}
+        <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+            <div class="doctor-card h-100">
+                {% if doctor.photo %}
+                    <img src="{{ doctor.photo.url }}" alt="{{ doctor.name }}" class="doctor-img">
+                {% else %}
+                    <div class="doctor-no-img"><i class="fas fa-user-md"></i></div>
+                {% endif %}
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="fw-800 mb-0">Dr. {{ doctor.name }}</h5>
+                        <span class="text-warning fw-700">★ {{ doctor.rating }}</span>
+                    </div>
+                    {% if doctor.specialization %}
+                    <div class="mb-2">
+                        <span class="schedule-chip"><i class="{{ doctor.specialization.icon }} me-1"></i>{{ doctor.specialization.name }}</span>
+                    </div>
+                    {% endif %}
+                    <p class="text-muted small mb-2">
+                        <i class="fas fa-graduation-cap text-primary me-1"></i>{{ doctor.qualification|truncatewords:6 }}
+                    </p>
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-briefcase text-primary me-1"></i> {{ doctor.experience_years }} years experience
+                    </p>
+
+                    <!-- Schedule chips -->
+                    {% with schedules=doctor.schedules.all %}
+                    {% if schedules %}
+                    <div class="mb-3">
+                        {% for sch in schedules|slice:":3" %}
+                        <span class="schedule-chip">{{ sch.get_day_of_week_display|slice:":3" }}</span>
+                        {% endfor %}
+                        {% if schedules.count > 3 %}<span class="schedule-chip">+{{ schedules.count|add:"-3" }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% endwith %}
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted" style="font-size:0.75rem;">Consultation</div>
+                            <div class="fw-800 text-primary">₹{{ doctor.consultation_fee }}</div>
+                        </div>
+                        <a href="{% url 'book_appointment_doctor' doctor.id %}" 
+                           class="btn btn-sm px-3 py-2 fw-700 text-white"
+                           style="background:var(--gradient);border:none;border-radius:50px;">
+                            Book Now
+                        </a>
+                    </div>
+                </div>
+                <div class="border-top p-3">
+                    <a href="{% url 'doctor_detail' doctor.id %}" class="text-primary fw-600 small text-decoration-none">
+                        <i class="fas fa-eye me-1"></i> View Full Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-user-md fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No doctors found</h5>
+            <p class="text-muted">Try a different filter or check back later.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

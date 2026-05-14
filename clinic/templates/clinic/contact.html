@@ -1,0 +1,92 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Contact Us - HealthCare Clinic{% endblock %}
+{% block content %}
+<section style="background:var(--gradient);padding:70px 0 100px;">
+    <div class="container text-center">
+        <h1 style="font-family:'Playfair Display',serif;color:white;font-size:3rem;font-weight:700;">Contact Us</h1>
+        <p style="color:rgba(255,255,255,0.8);">We're here to help. Reach out to us anytime.</p>
+    </div>
+</section>
+
+<div class="container pb-5" style="margin-top:-60px;">
+    <div class="row g-4">
+        <!-- Info Cards -->
+        <div class="col-lg-4">
+            <div class="row g-3">
+                {% for item in contact_items %}{% endfor %}
+                <div class="col-12" data-aos="fade-right">
+                    <div class="card-custom p-4 d-flex align-items-center gap-3">
+                        <div style="width:56px;height:56px;border-radius:16px;background:var(--gradient);color:white;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <div class="fw-700">Our Location</div>
+                            <div class="text-muted small">{% if clinic_info %}{{ clinic_info.address }}{% else %}123 Health Street, Medical City{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12" data-aos="fade-right" data-aos-delay="100">
+                    <div class="card-custom p-4 d-flex align-items-center gap-3">
+                        <div style="width:56px;height:56px;border-radius:16px;background:var(--gradient);color:white;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div>
+                            <div class="fw-700">Phone</div>
+                            <div class="text-muted small">{% if clinic_info %}{{ clinic_info.phone }}{% else %}+91 98765 43210{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12" data-aos="fade-right" data-aos-delay="200">
+                    <div class="card-custom p-4 d-flex align-items-center gap-3">
+                        <div style="width:56px;height:56px;border-radius:16px;background:var(--gradient);color:white;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <div class="fw-700">Working Hours</div>
+                            <div class="text-muted small">Mon-Fri: 9AM-8PM | Sat: 9AM-6PM</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12" data-aos="fade-right" data-aos-delay="300">
+                    <a href="{% url 'book_appointment' %}" class="btn-primary-custom w-100 justify-content-center">
+                        <i class="fas fa-calendar-plus"></i> Book Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="col-lg-8" data-aos="fade-left">
+            <div class="card-custom p-4 p-md-5">
+                <h4 class="fw-800 mb-4">Send us a Message</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Your Name</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Email</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-600">Phone</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600">Message</label>
+                            {{ form.message }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn-primary-custom">
+                                <i class="fas fa-paper-plane"></i> Send Message
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

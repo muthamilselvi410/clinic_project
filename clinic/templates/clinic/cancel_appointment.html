@@ -1,0 +1,39 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Cancel Appointment{% endblock %}
+{% block content %}
+<div style="min-height:70vh;display:flex;align-items:center;padding:60px 0;background:var(--bg-light);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5">
+                <div class="card-custom p-4 p-md-5 text-center" data-aos="zoom-in">
+                    <div style="width:80px;height:80px;border-radius:50%;background:rgba(220,53,69,0.1);color:#dc3545;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 24px;">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <h3 class="fw-800 mb-2">Cancel Appointment?</h3>
+                    <p class="text-muted mb-4">Are you sure you want to cancel your appointment with <strong>Dr. {{ appointment.doctor.name }}</strong> on <strong>{{ appointment.appointment_date|date:"F j, Y" }}</strong> at <strong>{{ appointment.appointment_time|time:"g:i A" }}</strong>?</p>
+                    
+                    {% if appointment.status == 'cancelled' %}
+                    <div class="alert alert-warning">This appointment is already cancelled.</div>
+                    <a href="{% url 'home' %}" class="btn-primary-custom justify-content-center w-100">Back to Home</a>
+                    {% elif appointment.status == 'completed' %}
+                    <div class="alert alert-secondary">This appointment has been completed and cannot be cancelled.</div>
+                    <a href="{% url 'home' %}" class="btn-primary-custom justify-content-center w-100">Back to Home</a>
+                    {% else %}
+                    <div class="d-flex gap-3">
+                        <form method="post" style="flex:1;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger w-100 fw-700 py-3 rounded-pill">
+                                <i class="fas fa-times me-1"></i> Yes, Cancel
+                            </button>
+                        </form>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary fw-700 py-3 px-4 rounded-pill" style="flex:1;">
+                            Keep It
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

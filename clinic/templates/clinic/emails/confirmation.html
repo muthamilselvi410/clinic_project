@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Arial', sans-serif; background: #f4f7ff; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #1a73e8, #00bcd4); border-radius: 16px 16px 0 0; padding: 40px; text-align: center; }
+        .header h1 { color: white; margin: 0; font-size: 28px; }
+        .header p { color: rgba(255,255,255,0.85); margin: 8px 0 0; }
+        .body { background: white; padding: 40px; }
+        .success-badge { background: #e8f5e9; color: #2e7d32; padding: 12px 24px; border-radius: 50px; display: inline-block; font-weight: bold; margin-bottom: 24px; }
+        .detail-row { display: flex; align-items: center; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-icon { width: 36px; height: 36px; background: rgba(26,115,232,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 16px; color: #1a73e8; font-size: 14px; flex-shrink: 0; }
+        .detail-label { color: #666; font-size: 13px; margin-bottom: 2px; }
+        .detail-value { font-weight: bold; color: #1a1a2e; }
+        .booking-id { background: linear-gradient(135deg, #e3f2fd, #f3e5f5); border-radius: 12px; padding: 20px; text-align: center; margin: 24px 0; }
+        .booking-id .id { font-size: 2rem; font-weight: 900; letter-spacing: 4px; color: #1a73e8; }
+        .btn { background: linear-gradient(135deg, #1a73e8, #00bcd4); color: white; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: bold; display: inline-block; margin-top: 24px; }
+        .footer { background: #f8faff; border-radius: 0 0 16px 16px; padding: 24px; text-align: center; color: #666; font-size: 13px; }
+        .reminder-box { background: #fff3e0; border-left: 4px solid #ff9800; padding: 16px; border-radius: 8px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="font-size:3rem;margin-bottom:12px;">🏥</div>
+            <h1>{{ clinic_name }}</h1>
+            <p>Appointment Confirmation</p>
+        </div>
+        <div class="body">
+            <div class="success-badge">✅ Appointment Confirmed!</div>
+            <p style="color:#333;margin-bottom:24px;">Dear <strong>{{ appointment.patient_name }}</strong>, your appointment has been successfully booked.</p>
+            
+            <div class="booking-id">
+                <div style="font-size:13px;color:#666;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;">Booking ID</div>
+                <div class="id">{{ appointment.token|slice:":8"|upper }}</div>
+                <div style="font-size:12px;color:#999;margin-top:4px;">Save this for your records</div>
+            </div>
+
+            <div>
+                <div class="detail-row">
+                    <div class="detail-icon">👨‍⚕️</div>
+                    <div>
+                        <div class="detail-label">Doctor</div>
+                        <div class="detail-value">Dr. {{ appointment.doctor.name }}</div>
+                        {% if appointment.doctor.specialization %}<div style="font-size:12px;color:#1a73e8;">{{ appointment.doctor.specialization.name }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-icon">📅</div>
+                    <div>
+                        <div class="detail-label">Date</div>
+                        <div class="detail-value">{{ appointment.appointment_date|date:"l, F j, Y" }}</div>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-icon">🕐</div>
+                    <div>
+                        <div class="detail-label">Time</div>
+                        <div class="detail-value">{{ appointment.appointment_time|time:"g:i A" }}</div>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-icon">💰</div>
+                    <div>
+                        <div class="detail-label">Consultation Fee</div>
+                        <div class="detail-value">₹{{ appointment.doctor.consultation_fee }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reminder-box">
+                <strong>📧 Reminder:</strong> You'll receive an email reminder 24 hours before your appointment. Please arrive 10 minutes early.
+            </div>
+
+            <p style="color:#666;font-size:14px;">If you need to cancel or reschedule, please contact us at least 24 hours in advance.</p>
+        </div>
+        <div class="footer">
+            <p><strong>{{ clinic_name }}</strong></p>
+            <p>Thank you for trusting us with your healthcare</p>
+        </div>
+    </div>
+</body>
+</html>

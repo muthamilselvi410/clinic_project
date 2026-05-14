@@ -1,0 +1,33 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Our Services{% endblock %}
+{% block content %}
+<section style="background:var(--gradient);padding:70px 0 100px;">
+    <div class="container text-center">
+        <h1 style="font-family:'Playfair Display',serif;color:white;font-size:3rem;font-weight:700;">Our Medical Services</h1>
+        <p style="color:rgba(255,255,255,0.8);font-size:1.1rem;">Comprehensive healthcare across all specializations</p>
+    </div>
+</section>
+<div class="container py-5" style="margin-top:-50px;">
+    <div class="row g-4">
+        {% for spec in specializations %}
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+            <div class="card-custom p-4 h-100">
+                <div style="width:64px;height:64px;border-radius:16px;background:var(--gradient);color:white;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:20px;">
+                    <i class="{{ spec.icon }}"></i>
+                </div>
+                <h5 class="fw-800 mb-2">{{ spec.name }}</h5>
+                <p class="text-muted mb-4">{{ spec.description|default:"Expert care with state-of-the-art technology and compassionate physicians dedicated to your health." }}</p>
+                <a href="{% url 'doctors' %}?specialization={{ spec.id }}" class="text-primary fw-700 text-decoration-none small">
+                    View Doctors <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-briefcase-medical fa-3x text-muted mb-3"></i>
+            <p class="text-muted">Services will appear here once you add Specializations from the Admin Panel.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
